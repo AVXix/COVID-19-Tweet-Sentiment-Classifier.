@@ -1,30 +1,29 @@
-# COVID-19-Tweet-Sentiment-Classifier.
-This project is an NLP and Deep Learning research project that focuses on Multi-Class Sentiment Classification. The goal is to analyze COVID-19 related tweets and automatically classify public sentiment into five categories (Extremely Negative, Negative, Neutral, Positive, Extremely Positive).
+# COVID-19 Tweet Sentiment Classifier
 
-Here is an explanation of the project workflow and how you can use Keras Tuner to optimize your hyperparameters directly in this environment.
+An NLP and deep-learning project for classifying sentiment in tweets about COVID-19. The classifier predicts one of five sentiment labels:
 
-How We Use Keras Tuner for Hyperparameter Optimization
-Deep learning models are highly sensitive to hyperparameters (such as the number of nodes in a layer, dropout rates, and learning rates). Instead of guessing these values manually, we use Keras Tuner (a library designed for hyperparameter optimization in TensorFlow) to find the best configuration automatically.
+- Extremely Negative
+- Negative
+- Neutral
+- Positive
+- Extremely Positive
 
-Here is how the process works in practice:
+## Project overview
 
-1. Define a Parameterized Model-Building Function
-Instead of compiling a static model, you write a helper function build_model(hp) where you replace hardcoded values with "hyperparameter choices" provided by the tuner (hp object):
+The goal is to analyze COVID-19-related tweets and assign each tweet a sentiment label. The project explores multi-class sentiment classification using deep-learning models.
 
-Layer Units: Replace a static size like Dense(256) with a range of search values: hp.Int('units', min_value=128, max_value=512, step=128)
-Dropout Rate: Replace Dropout(0.3) with a search interval: hp.Float('dropout_rate', min_value=0.2, max_value=0.5, step=0.1)
-Learning Rate: Provide a list of discrete rates for the optimizer: hp.Choice('learning_rate', values=[1e-2, 1e-3, 5e-4])
-2. Choose a Tuning Search Strategy
-Keras Tuner offers several powerful search algorithms to explore the defined parameter space:
+## Hyperparameter tuning
 
-RandomSearch: Randomly picks configurations. It is simple, fast, and often highly effective.
-Hyperband: Uses resource allocation and early-stopping to dynamically discard poorly performing models early in training, speeding up the search significantly.
-BayesianOptimization: Builds a probabilistic model of the objective function to choose the next hyperparameters, systematically converging on the absolute best settings.
-3. Run and Retrieve Results
-Once initialized with a metric to optimize (such as maximizing val_accuracy or minimizing val_loss), you run tuner.search(...) just like your model's standard fit step.
+Model performance can depend on choices such as layer size, dropout rate, and learning rate. Keras Tuner can help search for useful settings instead of choosing them manually.
 
-After searching through multiple trials, you can extract the best settings using:
+A typical tuning workflow is:
 
-best_hps = tuner.get_best_hyperparameters(num_trials=1)[0]
-print(best_hps.get('units'))
-You then retrain your final model on the entire dataset using these optimal configurations to get the best possible final classification metrics!
+1. **Define a tunable model.** Create a model-building function that accepts Keras Tuner's `hp` object. Use it to specify ranges or choices for parameters such as dense-layer units, dropout rate, and learning rate.
+2. **Choose a search strategy.** Keras Tuner provides several options:
+   - **Random Search** samples configurations from the defined search space.
+   - **Hyperband** allocates more training to promising configurations and stops weaker ones early.
+   - **Bayesian Optimization** uses previous trial results to guide later choices.
+3. **Run the search.** Set an objective such as validation accuracy or validation loss, then call `tuner.search(...)` with the training data.
+4. **Select and evaluate a configuration.** Retrieve the best hyperparameters with `tuner.get_best_hyperparameters(...)`, then train and evaluate a final model using the selected settings.
+
+For example, a search might compare different layer sizes, dropout rates, and learning rates. Select settings using validation data, and keep a separate test set for final evaluation.
